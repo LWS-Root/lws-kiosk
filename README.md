@@ -8,9 +8,9 @@ LWS Kiosk turns an Android tablet into a single-purpose kiosk for one web app (P
 
 ## Download
 
-**[Download LWS Kiosk (APK)](https://github.com/LWS-Root/lws-kiosk/releases/latest/download/lws-kiosk.apk)**
+**[Download LWS Kiosk (APK)](https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk)**
 
-Open that link in the tablet's browser. Every version, with its checksum, is on the [releases page](https://github.com/LWS-Root/lws-kiosk/releases).
+Open that link in the tablet's browser. The current version is **1.1.0**; its checksum is under [Checking a download](#checking-a-download).
 
 ## How strong the lock is
 
@@ -30,7 +30,7 @@ For an unattended tablet in a public place, use device owner.
 
 ## Install
 
-1. On the tablet, open the [download link](https://github.com/LWS-Root/lws-kiosk/releases/latest/download/lws-kiosk.apk) in a browser and download the APK.
+1. On the tablet, open the [download link](https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk) in a browser and download the APK.
 2. Open the downloaded file. Android asks to allow the browser to install apps; allow it, then install. Google Play Protect may show a warning for an app it has not seen before.
 3. Open **LWS Kiosk**, tap **Set up**, and enter the web app's address and an admin PIN.
 4. Tap **Save and start kiosk**. Android asks to pin the app; accept.
@@ -68,7 +68,7 @@ A factory-reset tablet running Android 9 or newer can be set up as a kiosk witho
 ```json
 {
   "android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME": "com.lexwebstudio.kiosk/.KioskAdminReceiver",
-  "android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION": "https://github.com/LWS-Root/lws-kiosk/releases/latest/download/lws-kiosk.apk",
+  "android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION": "https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk",
   "android.app.extra.PROVISIONING_DEVICE_ADMIN_SIGNATURE_CHECKSUM": "SbPUWsNmdDuoMKJT_7egxm93MBSNIpawcyrCnqPDiUw",
   "android.app.extra.PROVISIONING_LEAVE_ALL_SYSTEM_APPS_ENABLED": true,
   "android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE": {
@@ -149,7 +149,7 @@ To change many tablets at once, or without walking to them, host a settings file
 The app can keep itself up to date. To follow the official releases, enter this address under **Updates** (or set `updateUrl` in the settings file):
 
 ```
-https://github.com/LWS-Root/lws-kiosk/releases/latest/download/update.json
+https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/update.json
 ```
 
 To run your own update channel instead, host the APK together with a small update file like this one and enter its address:
@@ -186,7 +186,11 @@ Android refuses any update that is not signed with the same key as the installed
 
 ## Checking a download
 
-Each release lists the SHA-256 of its APK. All official builds are signed with the same key; the SHA-256 of the signing certificate is:
+| Version | SHA-256 of `lws-kiosk.apk` |
+|---|---|
+| 1.1.0 | `4f06902c513098bfcefa5b6a6296d6eb18380b6527d3b78e25d59755c048e06a` |
+
+All official builds are signed with the same key; the SHA-256 of the signing certificate is:
 
 ```
 49b3d45ac366743ba830a253ffb7a0c66f7730148d2296b0732ac29ea3c3894c
@@ -196,4 +200,4 @@ Each release lists the SHA-256 of its APK. All official builds are signed with t
 
 ## Source code
 
-This repository holds the releases and this guide. The source code is not published here yet.
+This repository holds the app to download (in `download/`) and this guide. The source code is not published here yet.
