@@ -10,7 +10,7 @@ LWS Kiosk turns an Android tablet or TV into a single-purpose kiosk for one web 
 
 **[Download LWS Kiosk (APK)](https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk)**
 
-Open that link in the tablet's browser. The current version is **1.2.0**; its checksum is under [Checking a download](#checking-a-download).
+Open that link in the tablet's browser. The current version is **1.2.1**; its checksum is under [Checking a download](#checking-a-download).
 
 ## How strong the lock is
 
@@ -122,7 +122,7 @@ This path has not been tested on a physical tablet yet.
 | Camera and microphone, Location | Off by default. When on, only allowed sites can use them. |
 | File and photo uploads | Off by default. Lets a page's file field open the tablet's file picker, or its camera for a photo. On a fully locked tablet these two apps are added to the lock so Android will show them. |
 | Remote settings | The address of a settings file (see below). |
-| Updates | The address of an update file (see below), and whether to install without asking. |
+| Updates | The address of the update file, filled in with the official one (see below), and whether to install without asking. |
 
 Links that would open another app (`tel:`, `mailto:`, `intent:`, app store links), downloads and the long-press text menu are always blocked.
 
@@ -165,33 +165,55 @@ To change many tablets at once, or without walking to them, host a settings file
 
 ## Updates
 
-The app can keep itself up to date. To follow the official releases, enter this address under **Updates** (or set `updateUrl` in the settings file):
+The app keeps itself up to date. From version 1.2.1 the address of the official releases is built in, so there is nothing to enter:
 
 ```
 https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/update.json
 ```
 
+It shows under **Updates** in the settings. Clear the field and save to turn updates off. Versions 1.2.0 and older have no address built in: download and install the current version once, and it updates itself from then on.
+
 To run your own update channel instead, host the APK together with a small update file like this one and enter its address:
 
 ```json
 {
-  "versionCode": 3,
-  "versionName": "1.2.0",
-  "apkUrl": "lws-kiosk-1.2.0.apk",
+  "versionCode": 4,
+  "versionName": "1.2.1",
+  "apkUrl": "lws-kiosk-1.2.1.apk",
   "sha256": "the SHA-256 of the APK, as 64 hex characters"
 }
 ```
 
-`apkUrl` can be a full address or a file name next to the update file. Tablets check when they start and every six hours, download a version newer than their own, and check it against `sha256`.
+`apkUrl` can be a full address or a file name next to the update file. Kiosks check when they start and every six hours, download a version newer than their own, and check it against `sha256`.
 
-| Tablet | What happens |
+| Device | What happens |
 |---|---|
 | Device owner | Installs by itself once nobody has touched the kiosk for five minutes, then reopens the kiosk. |
-| Android 12 or newer, not device owner | The first update needs an admin to tap **Install** in the settings. After that the app may update itself the same way. |
-| Older, not device owner | Each update needs an admin to tap **Install** in the settings and confirm Android's prompt. |
+| Android 12 or newer, not device owner | Installs by itself the same way, once you have allowed it (see **Allowing updates** below). Until then, an update waits for an admin to tap **Install** in the settings. |
+| Android 11 or older, not device owner | Each update needs an admin to tap **Install** in the settings and confirm Android's prompt. |
+
+A check that cannot connect, for example because the network was not up yet, is repeated ten minutes later.
 
 Android refuses any update that is not signed with the same key as the installed app, so a file someone has tampered with cannot replace it.
 
+### Allowing updates
+
+Without device owner, Android 12 and newer let an app install its own updates silently only after "Install unknown apps" was switched on for it. The settings offer this the first time they open: choose **Open the setting** and allow LWS Kiosk. Later, the same switch is under **Tools**, **Let the kiosk install its updates by itself**. From a computer, this does the same:
+
+```
+adb shell appops set com.lexwebstudio.kiosk REQUEST_INSTALL_PACKAGES allow
+```
+
+LWS Kiosk only ever installs its own updates.
+
+### Opening by itself
+
+After an update the app has to be opened again. A kiosk that is the home app comes back by itself, because Android shows the home app after an update and after a restart. A TV keeps its own home screen, and so does a tablet where you did not make LWS Kiosk the home app. There, Android lets an app open its own screen only if it is the device owner, or if you allowed it to "display over other apps":
+
+- In the settings, under **Tools**, choose **Let the kiosk open by itself after a restart or update**, find LWS Kiosk in the list and switch it on.
+- Some TVs have no screen for that. From a computer, this does the same: `adb shell appops set com.lexwebstudio.kiosk SYSTEM_ALERT_WINDOW allow`
+
+LWS Kiosk uses this only to open itself; it never draws over another app. Without it, the device shows its own home screen after an update or a restart until someone opens LWS Kiosk again.
 
 ## What it cannot do
 
@@ -208,6 +230,7 @@ Android refuses any update that is not signed with the same key as the installed
 
 | Version | SHA-256 of `lws-kiosk.apk` |
 |---|---|
+| 1.2.1 | `b6d67a62db8851734e8b6a84ebc24be8ca28de1b5cf520dfd8233edf7200b6b3` |
 | 1.2.0 | `12320ff88abcc705a01cdecffe6b2c29b0396ee9370a979b8d6f3f74979142d8` |
 | 1.1.0 | `4f06902c513098bfcefa5b6a6296d6eb18380b6527d3b78e25d59755c048e06a` |
 
