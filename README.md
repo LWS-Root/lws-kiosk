@@ -10,7 +10,7 @@ LWS Kiosk turns an Android tablet or TV into a single-purpose kiosk for one web 
 
 **[Download LWS Kiosk (APK)](https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk)**
 
-Open that link in the tablet's browser. The current version is **1.2.1**; its checksum is under [Checking a download](#checking-a-download).
+Open that link in the tablet's browser. The current version is **1.3.0**; its checksum is under [Checking a download](#checking-a-download).
 
 ## How strong the lock is
 
@@ -32,9 +32,11 @@ For an unattended tablet in a public place, use device owner. A TV is different:
 
 1. On the tablet, open the [download link](https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk) in a browser and download the APK.
 2. Open the downloaded file. Android asks to allow the browser to install apps; allow it, then install. Google Play Protect may show a warning for an app it has not seen before.
-3. Open **LWS Kiosk**, tap **Set up**, and enter the web app's address and an admin PIN.
-4. Tap **Save and start kiosk**. Android asks to pin the app; accept.
-5. Open the settings again (tap the top-left corner five times, then enter the PIN) and tap **Make LWS Kiosk the home app**.
+3. Open **LWS Kiosk** and tap **Set up**. Choose **Standard lock** to finish on the tablet in a few minutes, or **Full lock** if you have a computer at hand (see below).
+4. Follow the steps: the web app's address, an admin PIN, and then what keeps the kiosk running by itself. That last step has a button for each thing Android wants your permission for: letting updates install without asking, and making LWS Kiosk the home app. You can skip them and do them later in the settings.
+5. Tap **Start kiosk**. Android asks to pin the app; accept.
+
+Nothing is saved until **Start kiosk**, so leaving set-up half way leaves the tablet as it was. To open the settings afterwards, tap the top-left corner five times, then enter the PIN.
 
 ## TVs (Android TV and Google TV)
 
@@ -44,10 +46,10 @@ LWS Kiosk also runs on a TV or TV box, for a screen such as a menu board or a da
 
 **Set up with the remote.**
 
-1. Open **LWS Kiosk** and press **OK** on **Set up**.
-2. Move with the arrows. The row in the blue frame is the one **OK** acts on: it flips a switch, opens a list, or opens the on-screen keyboard for a text field.
-3. Type with the on-screen keyboard, then press **Back** once to close it. If you press Back again with changes not yet saved, the app asks before it leaves.
-4. Go down to **Save and start kiosk** and press **OK**.
+1. Open **LWS Kiosk** and press **OK** on **Set up**, then choose **Standard (no lock)** or **Full lock**.
+2. Move with the arrows. The item in the bright blue frame is the one **OK** acts on: it flips a switch, presses a button, or opens the on-screen keyboard for a text field.
+3. Type with the on-screen keyboard. Its confirm key moves on to the next step. **Back** closes the keyboard, and pressing it again goes one step back.
+4. On the last step, press **OK** on **Start kiosk**.
 
 **Open the settings again:** press **Back** five times quickly, then enter the PIN.
 
@@ -67,7 +69,7 @@ Android refuses this if the tablet has any account on it (Google or otherwise), 
    adb shell dpm set-device-owner com.lexwebstudio.kiosk/.KioskAdminReceiver
    ```
 
-4. Open LWS Kiosk. The settings screen now shows **Fully locked**. USB debugging can be turned off again.
+4. If you chose **Full lock** in set-up, its first step shows these instructions, waits for the command and moves on by itself when it has worked. On a kiosk that is already set up, the settings now show **Fully locked**. USB debugging can be turned off again.
 
 As device owner the app also makes itself the home app, removes the lock screen (if no screen lock is set) so the tablet starts straight into the kiosk, and blocks safe mode.
 
@@ -105,6 +107,8 @@ This path has not been tested on a physical tablet yet.
 
 ## Settings
 
+The settings are grouped in boxes. Switches are for what is on or off, and take effect when you save. Buttons do something right away, such as checking for an update or opening one of Android's own screens. **Save and start kiosk** stays in view at the bottom.
+
 | Setting | What it does |
 |---|---|
 | Address of the web app | The page the kiosk opens. `https://` is added if you leave it out. |
@@ -125,6 +129,8 @@ This path has not been tested on a physical tablet yet.
 | Updates | The address of the update file, filled in with the official one (see below), and whether to install without asking. |
 
 Links that would open another app (`tel:`, `mailto:`, `intent:`, app store links), downloads and the long-press text menu are always blocked.
+
+**Erase set-up and start again**, in the red box at the end of the settings, puts the kiosk back to how it was before set-up: the address, the PIN and every setting are removed and the web app is signed out, and set-up opens again. It keeps the update address, so the kiosk goes on updating. A tablet that is the device owner stays the device owner; removing that is a separate button.
 
 A site that asks for a user name and password (HTTP basic sign-in) gets a prompt once; the answer is saved so the kiosk does not stop there after a restart. **Clear site data** forgets it.
 
@@ -198,7 +204,7 @@ Android refuses any update that is not signed with the same key as the installed
 
 ### Allowing updates
 
-Without device owner, Android 12 and newer let an app install its own updates silently only after "Install unknown apps" was switched on for it. The settings offer this the first time they open: choose **Open the setting** and allow LWS Kiosk. Later, the same switch is under **Tools**, **Let the kiosk install its updates by itself**. From a computer, this does the same:
+Without device owner, Android 12 and newer let an app install its own updates silently only after "Install unknown apps" was switched on for it. Set-up offers it in its third step, **Keep it running by itself**: press **Allow** and switch LWS Kiosk on. Later, the same button is in the settings under **Updates**, **Let updates install without asking**. From a computer, this does the same:
 
 ```
 adb shell appops set com.lexwebstudio.kiosk REQUEST_INSTALL_PACKAGES allow
@@ -210,7 +216,7 @@ LWS Kiosk only ever installs its own updates.
 
 After an update the app has to be opened again. A kiosk that is the home app comes back by itself, because Android shows the home app after an update and after a restart. A TV keeps its own home screen, and so does a tablet where you did not make LWS Kiosk the home app. There, Android lets an app open its own screen only if it is the device owner, or if you allowed it to "display over other apps":
 
-- In the settings, under **Tools**, choose **Let the kiosk open by itself after a restart or update**, find LWS Kiosk in the list and switch it on.
+- In set-up, or in the settings under **Updates**, choose **Let the kiosk open by itself**, find LWS Kiosk in the list and switch it on.
 - Some TVs have no screen for that. From a computer, this does the same: `adb shell appops set com.lexwebstudio.kiosk SYSTEM_ALERT_WINDOW allow`
 
 LWS Kiosk uses this only to open itself; it never draws over another app. Without it, the device shows its own home screen after an update or a restart until someone opens LWS Kiosk again.
@@ -230,6 +236,7 @@ LWS Kiosk uses this only to open itself; it never draws over another app. Withou
 
 | Version | SHA-256 of `lws-kiosk.apk` |
 |---|---|
+| 1.3.0 | `70b1bbbdef7da7c5d1e2d9b5cb0d19e3fac90373e908541c67518ddc4a260688` |
 | 1.2.1 | `b6d67a62db8851734e8b6a84ebc24be8ca28de1b5cf520dfd8233edf7200b6b3` |
 | 1.2.0 | `12320ff88abcc705a01cdecffe6b2c29b0396ee9370a979b8d6f3f74979142d8` |
 | 1.1.0 | `4f06902c513098bfcefa5b6a6296d6eb18380b6527d3b78e25d59755c048e06a` |
