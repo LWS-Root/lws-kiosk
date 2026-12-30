@@ -1,6 +1,6 @@
 # LWS Kiosk
 
-LWS Kiosk turns an Android tablet into a single-purpose kiosk for one web app (PWA). It shows the web app full screen, acts as the tablet's home screen, and keeps people from leaving it. The only way out is a hidden corner tap followed by an admin PIN.
+LWS Kiosk turns an Android tablet or TV into a single-purpose kiosk for one web app (PWA). It shows the web app full screen, acts as the tablet's home screen, and keeps people from leaving it. The only way out is a hidden corner tap (on a TV, five presses of Back on the remote) followed by an admin PIN.
 
 - Android 7.0 or newer
 - One small APK with no third-party libraries, no account and no tracking
@@ -10,7 +10,7 @@ LWS Kiosk turns an Android tablet into a single-purpose kiosk for one web app (P
 
 **[Download LWS Kiosk (APK)](https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk)**
 
-Open that link in the tablet's browser. The current version is **1.1.0**; its checksum is under [Checking a download](#checking-a-download).
+Open that link in the tablet's browser. The current version is **1.2.0**; its checksum is under [Checking a download](#checking-a-download).
 
 ## How strong the lock is
 
@@ -26,7 +26,7 @@ Android only lets an app fully lock a device when that app is the **device owner
 | Survives a restart without anyone tapping | Yes | No, Android asks to pin again | Yes |
 | Needs a computer once to set up | No | No | Yes |
 
-For an unattended tablet in a public place, use device owner.
+For an unattended tablet in a public place, use device owner. A TV is different: see [TVs](#tvs-android-tv-and-google-tv).
 
 ## Install
 
@@ -35,6 +35,25 @@ For an unattended tablet in a public place, use device owner.
 3. Open **LWS Kiosk**, tap **Set up**, and enter the web app's address and an admin PIN.
 4. Tap **Save and start kiosk**. Android asks to pin the app; accept.
 5. Open the settings again (tap the top-left corner five times, then enter the PIN) and tap **Make LWS Kiosk the home app**.
+
+## TVs (Android TV and Google TV)
+
+LWS Kiosk also runs on a TV or TV box, for a screen such as a menu board or a dashboard. Everything is done with the remote.
+
+**Install.** A TV has no browser to download with. Either install a downloader app from the TV's app store and open the download address in it, or install from a computer with `adb install lws-kiosk.apk`. LWS Kiosk then shows among the TV's apps.
+
+**Set up with the remote.**
+
+1. Open **LWS Kiosk** and press **OK** on **Set up**.
+2. Move with the arrows. The row in the blue frame is the one **OK** acts on: it flips a switch, opens a list, or opens the on-screen keyboard for a text field.
+3. Type with the on-screen keyboard, then press **Back** once to close it. If you press Back again with changes not yet saved, the app asks before it leaves.
+4. Go down to **Save and start kiosk** and press **OK**.
+
+**Open the settings again:** press **Back** five times quickly, then enter the PIN.
+
+**The lock on a TV.** A TV has no screen pinning, and its own home screen stays the home app. So without device owner, a TV is not locked: the Home button on the remote leaves the kiosk, and after a power-on the TV shows its own home screen. For a TV that people cannot take out of the kiosk, make the app the device owner as described below. The TV must have no accounts on it, which on Google TV means setting it up as a basic TV without signing in. Most TVs offer debugging over the network instead of USB: turn it on in the developer options, then run `adb connect <the TV's address>` before the `dpm` command. As device owner, the kiosk opens by itself after the TV starts, and the Home button stays in it.
+
+**The web app has to work with arrow keys.** There is no pointer. The remote's keys go to the page: the arrows move between its links, buttons and fields, and OK presses the one in focus. How well that goes depends on the page and on the TV, so try your web app before you rely on it. A page that only reacts to touch or a mouse cannot be operated; a page that is only shown, such as a menu board, needs nothing.
 
 ## Full lock: make the app the device owner
 
@@ -57,7 +76,7 @@ To undo it, open the settings and tap **Remove device owner**. Until then Androi
 **If the PIN is lost**, there are two ways back in without wiping the tablet:
 
 - If the tablet uses a settings file (see Remote settings), put a new `pin` in the file.
-- From a computer that the tablet already trusts for USB debugging, run `adb shell am broadcast -n com.lexwebstudio.kiosk/.RecoveryReceiver -a com.lexwebstudio.kiosk.RESET_PIN`. This removes the PIN; tap the exit corner five times and set a new one. Android accepts this command only over USB debugging, not from a web page or another app.
+- From a computer that the tablet already trusts for USB debugging, run `adb shell am broadcast -n com.lexwebstudio.kiosk/.RecoveryReceiver -a com.lexwebstudio.kiosk.RESET_PIN`. This removes the PIN; tap the exit corner five times (on a TV, press Back five times) and set a new one. Android accepts this command only over USB debugging, not from a web page or another app.
 
 Otherwise the only way is a factory reset from the tablet's recovery menu. On a device-owner tablet Android refuses `pm clear` and uninstalling, so those do not help.
 
@@ -94,12 +113,12 @@ This path has not been tested on a physical tablet yet.
 | Admin PIN | At least 4 digits. Wrong guesses are slowed down after five tries. |
 | Use screen pinning | The lock used when the app is not the device owner. |
 | Allow the power menu | Device owner only. Off means a long press on the power button does nothing. |
-| Corner to tap 5 times | Where the hidden way into the settings is. |
+| Corner to tap 5 times | Where the hidden way into the settings is. With a remote it is five quick presses of Back instead. |
 | Keep the screen on | Stops the tablet from sleeping while the kiosk is showing. |
 | Orientation | Follow the tablet, landscape or portrait. |
-| Minutes without a touch | Returns to the start page after that long without a touch. Can also sign out and clear site data. |
+| Minutes without a touch | Returns to the start page after that long without a touch or key press. Can also sign out and clear site data. |
 | Brightness | A fixed screen brightness in percent, or 0 to leave it to the tablet. |
-| Minutes before the screen goes dark | Blacks the screen out at the lowest brightness after that long without a touch. The next touch wakes it and is not passed to the page. |
+| Minutes before the screen goes dark | Blacks the screen out at the lowest brightness after that long without a touch or key press. The next touch or key press wakes it and is not passed to the page. |
 | Camera and microphone, Location | Off by default. When on, only allowed sites can use them. |
 | File and photo uploads | Off by default. Lets a page's file field open the tablet's file picker, or its camera for a photo. On a fully locked tablet these two apps are added to the lock so Android will show them. |
 | Remote settings | The address of a settings file (see below). |
@@ -176,7 +195,8 @@ Android refuses any update that is not signed with the same key as the installed
 
 ## What it cannot do
 
-- Without device owner, a person can get out of the kiosk. See the table above.
+- Without device owner, a person can get out of the kiosk. See the table above. On a TV there is no lock at all without device owner.
+- On a TV the web app is operated with the remote's arrow keys. There is no pointer.
 - Holding the power button for about ten seconds still forces the tablet off. No app can prevent that.
 - The web app runs in Android System WebView, not Chrome. Service workers and offline caching work; web push notifications and Google sign-in inside the page do not.
 - Downloads, PDF viewing and printing from the page are not supported.
@@ -188,6 +208,7 @@ Android refuses any update that is not signed with the same key as the installed
 
 | Version | SHA-256 of `lws-kiosk.apk` |
 |---|---|
+| 1.2.0 | `12320ff88abcc705a01cdecffe6b2c29b0396ee9370a979b8d6f3f74979142d8` |
 | 1.1.0 | `4f06902c513098bfcefa5b6a6296d6eb18380b6527d3b78e25d59755c048e06a` |
 
 All official builds are signed with the same key; the SHA-256 of the signing certificate is:
