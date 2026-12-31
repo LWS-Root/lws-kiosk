@@ -11,7 +11,7 @@ LWS Kiosk turns an Android tablet or TV into a single-purpose kiosk for one web 
 
 **[Download LWS Kiosk (APK)](https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk)**
 
-Open that link in the tablet's browser. The current version is **1.4.0**; its checksum is under [Checking a download](#checking-a-download).
+Open that link in the tablet's browser. The current version is **1.5.0**; its checksum is under [Checking a download](#checking-a-download).
 
 ## How strong the lock is
 
@@ -108,7 +108,7 @@ This path has not been tested on a physical tablet yet.
 
 ## Settings
 
-The settings are grouped in boxes. Switches are for what is on or off, and take effect when you save. Buttons do something right away, such as checking for an update or opening one of Android's own screens. **Save and start kiosk** stays in view at the bottom.
+The settings are in seven tabs: **Web app**, **Lock**, **Screen**, **Printer**, **Network**, **Updates** and **Reset**. Choose a tab to see its settings; what you entered on another tab is kept until you save or close. Switches are for what is on or off, and take effect when you save. Buttons do something right away, such as checking for an update or opening one of Android's own screens. **Save and start kiosk** stays in view at the bottom.
 
 | Setting | What it does |
 |---|---|
@@ -127,22 +127,29 @@ The settings are grouped in boxes. Switches are for what is on or off, and take 
 | Camera and microphone, Location | Off by default. When on, only allowed sites can use them. |
 | File and photo uploads | Off by default. Lets a page's file field open the tablet's file picker, or its camera for a photo. On a fully locked tablet these two apps are added to the lock so Android will show them. |
 | Receipt printer | The printer that a web app made for LWS Kiosk prints its tickets on (see [Receipt printer](#receipt-printer)). Off by default. |
+| Wi-Fi, network and Bluetooth | On the **Network** tab. Buttons that open Android's own Wi-Fi settings, Bluetooth settings, or all of its settings (see [Wi-Fi, network and Bluetooth](#wi-fi-network-and-bluetooth)). |
 | Remote settings | The address of a settings file (see below). |
 | Updates | The address of the update file, filled in with the official one (see below), and whether to install without asking. |
 
 Links that would open another app (`tel:`, `mailto:`, `intent:`, app store links), downloads and the long-press text menu are always blocked.
 
-**Erase set-up and start again**, in the red box at the end of the settings, puts the kiosk back to how it was before set-up: the address, the PIN and every setting, the printer included, are removed and the web app is signed out, and set-up opens again. It keeps the update address, so the kiosk goes on updating. A tablet that is the device owner stays the device owner; removing that is a separate button.
+**Erase set-up and start again**, in the red box on the **Reset** tab, puts the kiosk back to how it was before set-up: the address, the PIN and every setting, the printer included, are removed and the web app is signed out, and set-up opens again. It keeps the update address, so the kiosk goes on updating. A tablet that is the device owner stays the device owner; removing that is a separate button.
 
 A site that asks for a user name and password (HTTP basic sign-in) gets a prompt once; the answer is saved so the kiosk does not stop there after a restart. **Clear site data** forgets it.
 
 A local server with a certificate from your own certificate authority works once that authority's certificate is installed on the tablet (Android settings, Security, Install a certificate). Certificates Android does not trust are still refused.
 
+### Wi-Fi, network and Bluetooth
+
+The kiosk uses the connections of the tablet or TV; it has no network settings of its own. To join a Wi-Fi network, change a network setting or pair a Bluetooth device on a locked kiosk, open the kiosk's settings (the corner taps or the Back presses, then the PIN) and go to the **Network** tab. **Wi-Fi settings**, **Bluetooth settings** and **All Android settings** open Android's own screens. This works with the standard lock and with the full lock: the lock pauses while Android's settings are open, and starts again when you come back to the kiosk with Back or Home. On a fully locked device Android can show its lock screen first; swipe it away. A wired network needs no settings in most cases.
+
+These screens are behind the admin PIN on purpose: from Android's settings a person can change the network and leave the kiosk.
+
 ## Receipt printer
 
 A web app that is made for LWS Kiosk, such as the kitchen screen of an LWS Restaurant site, can print its tickets on a receipt printer connected to the tablet or TV. A web page cannot reach a printer by itself, so the kiosk does it: the page hands the finished ticket to the kiosk, and the kiosk sends it to the printer.
 
-Set the printer up in the settings, in the box **Receipt printer**:
+Set the printer up in the settings, on the **Printer** tab:
 
 1. **Connection**: how the printer is connected (see the table).
 2. Choose the printer: type its network address or press **Find printers on this network**, or press **Choose the USB printer** or **Choose the Bluetooth printer**.
@@ -169,7 +176,7 @@ What the kiosk takes care of:
 - If the connection stops in the middle of a ticket, the web app is told that the ticket possibly printed, and the kiosk does not send it again by itself.
 - With ESC/POS on a network printer, the kiosk asks the printer before each ticket and tells the web app when the paper is out or the cover is open. Other connections and languages only tell whether the printer can be reached.
 
-Printing is new in version 1.4.0. It was tested with simulated network printers; USB and Bluetooth have not been tested with real printers yet. Print a test ticket before you rely on it.
+Printing came with version 1.4.0, and version 1.5.0 added it for devices with an old Android System WebView (before version 82), such as kitchen tablets without Play Store. It was tested with simulated network printers, on WebView 74 and WebView 83; USB and Bluetooth have not been tested with real printers yet. Print a test ticket before you rely on it.
 
 ### For web developers
 
@@ -189,6 +196,27 @@ printer.postMessage(JSON.stringify({ v: 1, id: "1", type: "status" }));
 `result` is `sent` (the whole ticket went to the printer), `failed` (nothing was printed: safe to try again with the same `jobId`) or `unknown` (the ticket possibly printed: let a person decide). `error` adds the reason: the words above, or `language_mismatch`, `bad_request`. The kiosk answers a print request within about 20 seconds. Use one `jobId` for one ticket, and a new one when a person asks for another copy.
 
 The kiosk sends the bytes as they are. The web app makes the ticket: the text, its layout and the commands of the printer language.
+
+#### Old web views (before version 82)
+
+Android System WebView older than version 82 cannot add the object. There the kiosk hands the page a message port instead, each time a page of its own site has loaded:
+
+- The page gets one `message` event on `window`. `event.data` is the text `LWSKioskPrinter`, `event.ports[0]` is the port, `event.source` is `null` and `event.origin` is empty.
+- The page sends the same JSON requests with `port.postMessage(text)` and reads the answers from the port's `message` event.
+- The kiosk sends the message to the page's own origin only. A page of another site and a frame get no port.
+- Take the message only when the user agent contains `LWSKiosk/` and `event.source` is `null`. A message that has a window comes from a web page, not from the kiosk.
+- The port comes after the page has loaded, a moment later than the object would. Wait for it before the first ticket. A new page gets a new port; a jump to another `#` place of the same page keeps the one it has.
+
+```js
+window.addEventListener("message", (event) => {
+  if (event.data !== "LWSKioskPrinter" || event.source || !event.ports[0]) return;
+  const port = event.ports[0];
+  port.onmessage = (answer) => console.log(JSON.parse(answer.data));
+  port.postMessage(JSON.stringify({ v: 1, id: "1", type: "status" }));
+});
+```
+
+A web view gets the object or the port, never both.
 
 ## Remote settings
 
@@ -291,6 +319,7 @@ LWS Kiosk uses this only to open itself; it never draws over another app. Withou
 
 | Version | SHA-256 of `lws-kiosk.apk` |
 |---|---|
+| 1.5.0 | `b3a42ee84024cd2bd6a9fe8f1bbd32a3d062d0a364be0e5df7462ee05e295cc8` |
 | 1.4.0 | `3d0aceddff94ba1fa055d7c76df8ba6d58d31107bac69786c3ee3344a910c279` |
 | 1.3.0 | `70b1bbbdef7da7c5d1e2d9b5cb0d19e3fac90373e908541c67518ddc4a260688` |
 | 1.2.1 | `b6d67a62db8851734e8b6a84ebc24be8ca28de1b5cf520dfd8233edf7200b6b3` |
