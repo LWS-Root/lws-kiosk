@@ -11,7 +11,7 @@ LWS Kiosk turns an Android tablet or TV into a single-purpose kiosk for one web 
 
 **[Download LWS Kiosk (APK)](https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk)**
 
-Open that link in the tablet's browser. The current version is **1.5.0**; its checksum is under [Checking a download](#checking-a-download).
+Open that link in the tablet's browser. The current version is **1.5.1**; its checksum is under [Checking a download](#checking-a-download).
 
 ## How strong the lock is
 
@@ -108,7 +108,7 @@ This path has not been tested on a physical tablet yet.
 
 ## Settings
 
-The settings are in seven tabs: **Web app**, **Lock**, **Screen**, **Printer**, **Network**, **Updates** and **Reset**. Choose a tab to see its settings; what you entered on another tab is kept until you save or close. Switches are for what is on or off, and take effect when you save. Buttons do something right away, such as checking for an update or opening one of Android's own screens. **Save and start kiosk** stays in view at the bottom.
+The settings have seven sections: **Web app**, **Lock**, **Screen**, **Printer**, **Network**, **Updates** and **Reset**. On a tablet or TV they are a list on the left, each with what is set now under its name, and the settings of the chosen section are on the right. On a narrow screen the sections are a strip across the top. What you entered in another section is kept until you save or close. With a remote, up and down move through the sections, right or OK goes into one, and left comes back. Switches are for what is on or off, and take effect when you save. Buttons do something right away, such as checking for an update or opening one of Android's own screens. **Save and start kiosk** stays in view at the bottom.
 
 | Setting | What it does |
 |---|---|
@@ -127,13 +127,13 @@ The settings are in seven tabs: **Web app**, **Lock**, **Screen**, **Printer**, 
 | Camera and microphone, Location | Off by default. When on, only allowed sites can use them. |
 | File and photo uploads | Off by default. Lets a page's file field open the tablet's file picker, or its camera for a photo. On a fully locked tablet these two apps are added to the lock so Android will show them. |
 | Receipt printer | The printer that a web app made for LWS Kiosk prints its tickets on (see [Receipt printer](#receipt-printer)). Off by default. |
-| Wi-Fi, network and Bluetooth | On the **Network** tab. Buttons that open Android's own Wi-Fi settings, Bluetooth settings, or all of its settings (see [Wi-Fi, network and Bluetooth](#wi-fi-network-and-bluetooth)). |
+| Wi-Fi, network and Bluetooth | In the **Network** section. Rows that open Android's own Wi-Fi settings, Bluetooth settings, or all of its settings (see [Wi-Fi, network and Bluetooth](#wi-fi-network-and-bluetooth)). |
 | Remote settings | The address of a settings file (see below). |
 | Updates | The address of the update file, filled in with the official one (see below), and whether to install without asking. |
 
 Links that would open another app (`tel:`, `mailto:`, `intent:`, app store links), downloads and the long-press text menu are always blocked.
 
-**Erase set-up and start again**, in the red box on the **Reset** tab, puts the kiosk back to how it was before set-up: the address, the PIN and every setting, the printer included, are removed and the web app is signed out, and set-up opens again. It keeps the update address, so the kiosk goes on updating. A tablet that is the device owner stays the device owner; removing that is a separate button.
+**Erase set-up and start again**, in the red box of the **Reset** section, puts the kiosk back to how it was before set-up: the address, the PIN and every setting, the printer included, are removed and the web app is signed out, and set-up opens again. It keeps the update address, so the kiosk goes on updating. A tablet that is the device owner stays the device owner; removing that is a separate button.
 
 A site that asks for a user name and password (HTTP basic sign-in) gets a prompt once; the answer is saved so the kiosk does not stop there after a restart. **Clear site data** forgets it.
 
@@ -141,7 +141,7 @@ A local server with a certificate from your own certificate authority works once
 
 ### Wi-Fi, network and Bluetooth
 
-The kiosk uses the connections of the tablet or TV; it has no network settings of its own. To join a Wi-Fi network, change a network setting or pair a Bluetooth device on a locked kiosk, open the kiosk's settings (the corner taps or the Back presses, then the PIN) and go to the **Network** tab. **Wi-Fi settings**, **Bluetooth settings** and **All Android settings** open Android's own screens. This works with the standard lock and with the full lock: the lock pauses while Android's settings are open, and starts again when you come back to the kiosk with Back or Home. On a fully locked device Android can show its lock screen first; swipe it away. A wired network needs no settings in most cases.
+The kiosk uses the connections of the tablet or TV; it has no network settings of its own. To join a Wi-Fi network, change a network setting or pair a Bluetooth device on a locked kiosk, open the kiosk's settings (the corner taps or the Back presses, then the PIN) and go to the **Network** section. **Wi-Fi settings**, **Bluetooth settings** and **All Android settings** open Android's own screens. This works with the standard lock and with the full lock: the lock pauses while Android's settings are open, and starts again when you come back to the kiosk with Back or Home. On a fully locked device Android can show its lock screen first; swipe it away. A wired network needs no settings in most cases.
 
 These screens are behind the admin PIN on purpose: from Android's settings a person can change the network and leave the kiosk.
 
@@ -149,7 +149,7 @@ These screens are behind the admin PIN on purpose: from Android's settings a per
 
 A web app that is made for LWS Kiosk, such as the kitchen screen of an LWS Restaurant site, can print its tickets on a receipt printer connected to the tablet or TV. A web page cannot reach a printer by itself, so the kiosk does it: the page hands the finished ticket to the kiosk, and the kiosk sends it to the printer.
 
-Set the printer up in the settings, on the **Printer** tab:
+Set the printer up in the settings, in the **Printer** section:
 
 1. **Connection**: how the printer is connected (see the table).
 2. Choose the printer: type its network address or press **Find printers on this network**, or press **Choose the USB printer** or **Choose the Bluetooth printer**.
@@ -319,6 +319,7 @@ LWS Kiosk uses this only to open itself; it never draws over another app. Withou
 
 | Version | SHA-256 of `lws-kiosk.apk` |
 |---|---|
+| 1.5.1 | `39068f8c0a14b508935fcf3e10ca364cd17a32c6feda6c0d67bd812a0f9dd1b2` |
 | 1.5.0 | `b3a42ee84024cd2bd6a9fe8f1bbd32a3d062d0a364be0e5df7462ee05e295cc8` |
 | 1.4.0 | `3d0aceddff94ba1fa055d7c76df8ba6d58d31107bac69786c3ee3344a910c279` |
 | 1.3.0 | `70b1bbbdef7da7c5d1e2d9b5cb0d19e3fac90373e908541c67518ddc4a260688` |
