@@ -11,7 +11,7 @@ LWS Kiosk turns an Android tablet or TV into a single-purpose kiosk for one web 
 
 **[Download LWS Kiosk (APK)](https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk)**
 
-Open that link in the tablet's browser. The current version is **1.5.1**; its checksum is under [Checking a download](#checking-a-download).
+Open that link in the tablet's browser. The current version is **1.5.2**; its checksum is under [Checking a download](#checking-a-download).
 
 ## How strong the lock is
 
@@ -34,7 +34,7 @@ For an unattended tablet in a public place, use device owner. A TV is different:
 1. On the tablet, open the [download link](https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk) in a browser and download the APK.
 2. Open the downloaded file. Android asks to allow the browser to install apps; allow it, then install. Google Play Protect may show a warning for an app it has not seen before.
 3. Open **LWS Kiosk** and tap **Set up**. Choose **Standard lock** to finish on the tablet in a few minutes, or **Full lock** if you have a computer at hand (see below).
-4. Follow the steps: the web app's address, an admin PIN, and then what keeps the kiosk running by itself. That last step has a button for each thing Android wants your permission for: letting updates install without asking, and making LWS Kiosk the home app. You can skip them and do them later in the settings.
+4. Follow the steps: the web app's address and which way round the screen should be (follow the tablet, landscape or portrait), an admin PIN, and then what keeps the kiosk running by itself. That last step has a button for each thing Android wants your permission for: letting updates install without asking, and making LWS Kiosk the home app. You can skip them and do them later in the settings.
 5. Tap **Start kiosk**. Android asks to pin the app; accept.
 
 Nothing is saved until **Start kiosk**, so leaving set-up half way leaves the tablet as it was. To open the settings afterwards, tap the top-left corner five times, then enter the PIN.
@@ -319,6 +319,7 @@ LWS Kiosk uses this only to open itself; it never draws over another app. Withou
 
 | Version | SHA-256 of `lws-kiosk.apk` |
 |---|---|
+| 1.5.2 | `025df91f375ed8aae217b4887fece528215f796bbca8294685a5c94d176f276e` |
 | 1.5.1 | `39068f8c0a14b508935fcf3e10ca364cd17a32c6feda6c0d67bd812a0f9dd1b2` |
 | 1.5.0 | `b3a42ee84024cd2bd6a9fe8f1bbd32a3d062d0a364be0e5df7462ee05e295cc8` |
 | 1.4.0 | `3d0aceddff94ba1fa055d7c76df8ba6d58d31107bac69786c3ee3344a910c279` |
