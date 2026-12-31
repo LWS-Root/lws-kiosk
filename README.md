@@ -11,7 +11,7 @@ LWS Kiosk turns an Android tablet or TV into a single-purpose kiosk for one web 
 
 **[Download LWS Kiosk (APK)](https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk)**
 
-Open that link in the tablet's browser. The current version is **1.5.2**; its checksum is under [Checking a download](#checking-a-download).
+Open that link in the tablet's browser. The current version is **1.6.0**; its checksum is under [Checking a download](#checking-a-download).
 
 ## How strong the lock is
 
@@ -85,7 +85,13 @@ Otherwise the only way is a factory reset from the tablet's recovery menu. On a 
 
 ### Setting up many tablets with a QR code
 
-A factory-reset tablet running Android 9 or newer can be set up as a kiosk without a computer: tap the welcome screen six times, connect to Wi-Fi, and scan a QR code that contains this JSON.
+A factory-reset tablet running Android 9 or newer can be set up as a kiosk without a computer: tap the welcome screen six times, connect to Wi-Fi, and scan a QR code.
+
+**The ready-made code.** This code holds only the download address and the checksum below, with no settings, so it works for every version. After the scan the tablet downloads LWS Kiosk and makes it the device owner; then open LWS Kiosk and follow the full-lock set-up steps.
+
+![QR code that sets up a factory-reset tablet with LWS Kiosk](download/full-lock-qr.png)
+
+**A code of your own** can also carry settings, so a tablet comes up already configured. Make a QR code from this JSON with any QR code maker:
 
 ```json
 {
@@ -122,8 +128,10 @@ The settings have seven sections: **Web app**, **Lock**, **Screen**, **Printer**
 | Keep the screen on | Stops the tablet from sleeping while the kiosk is showing. |
 | Orientation | Follow the tablet, landscape or portrait. |
 | Minutes without a touch | Returns to the start page after that long without a touch or key press. Can also sign out and clear site data. |
+| Load the web app afresh every day at | A time of day at which the kiosk loads its start page again. Empty by default. |
 | Brightness | A fixed screen brightness in percent, or 0 to leave it to the tablet. |
 | Minutes before the screen goes dark | Blacks the screen out at the lowest brightness after that long without a touch or key press. The next touch or key press wakes it and is not passed to the page. |
+| Closed hours | Two times of day. The screen goes dark at the first and comes back at the second (see [Closed hours and the daily reload](#closed-hours-and-the-daily-reload)). Empty by default. |
 | Camera and microphone, Location | Off by default. When on, only allowed sites can use them. |
 | File and photo uploads | Off by default. Lets a page's file field open the tablet's file picker, or its camera for a photo. On a fully locked tablet these two apps are added to the lock so Android will show them. |
 | Receipt printer | The printer that a web app made for LWS Kiosk prints its tickets on (see [Receipt printer](#receipt-printer)). Off by default. |
@@ -131,7 +139,7 @@ The settings have seven sections: **Web app**, **Lock**, **Screen**, **Printer**
 | Remote settings | The address of a settings file (see below). |
 | Updates | The address of the update file, filled in with the official one (see below), and whether to install without asking. |
 
-Links that would open another app (`tel:`, `mailto:`, `intent:`, app store links), downloads and the long-press text menu are always blocked.
+Links that would open another app (`tel:`, `mailto:`, `intent:`, app store links), downloads and the long-press text menu are always blocked. A page can play sound, such as a chime for a new order, without anyone touching the screen first.
 
 **Erase set-up and start again**, in the red box of the **Reset** section, puts the kiosk back to how it was before set-up: the address, the PIN and every setting, the printer included, are removed and the web app is signed out, and set-up opens again. It keeps the update address, so the kiosk goes on updating. A tablet that is the device owner stays the device owner; removing that is a separate button.
 
@@ -218,6 +226,16 @@ window.addEventListener("message", (event) => {
 
 A web view gets the object or the port, never both.
 
+### Closed hours and the daily reload
+
+Both are set with 24-hour times such as `22:30` and `07:00`, and both are off until you enter a time. The settings show what the tablet's clock says: the times follow that clock.
+
+**Closed hours** are in the **Screen** section. From the first time to the second, the screen is dark at its lowest brightness; the hours may run past midnight. A touch or key press wakes the screen for a minute. At the second time the screen comes back by itself.
+
+On a fully locked tablet (device owner, Android 9 or newer) you can also choose **Switch the screen off in these hours**. The screen then sleeps as if the power button was pressed, and an alarm wakes it at the second time. If someone wakes it in between, the app shows for about a minute and the screen sleeps again. Try it once before you rely on it: this has only been tested on an emulator, and some devices may not wake by themselves. While the hours last, the kiosk shortens Android's screen timeout and pauses "stay awake while charging", and puts both back afterwards.
+
+**The daily reload** is in the **Web app** section, under "When nobody is using it". At that time the kiosk loads its start page again, which keeps a web app that runs for weeks from slowing down. It waits until nobody has touched the screen for a minute, and nobody is signed out. If the screen was switched off at that time, the reload happens when it comes back.
+
 ## Remote settings
 
 To change many tablets at once, or without walking to them, host a settings file and enter its address under **Remote settings**. Each tablet fetches the file when it starts and every 15 minutes, and what the file says replaces the tablet's own settings. Settings the file leaves out stay as they are on the tablet.
@@ -232,6 +250,10 @@ To change many tablets at once, or without walking to them, host a settings file
   "orientation": "landscape",
   "brightness": 80,
   "dimMinutes": 30,
+  "screenOffFrom": "22:30",
+  "screenOffUntil": "07:00",
+  "screenOffCompletely": false,
+  "reloadAt": "04:00",
   "idleMinutes": 5,
   "clearOnIdle": false,
   "allowCamera": false,
@@ -245,7 +267,7 @@ To change many tablets at once, or without walking to them, host a settings file
 }
 ```
 
-`orientation` is `auto`, `landscape` or `portrait`. `exitCorner` is `top-left`, `top-right`, `bottom-left` or `bottom-right`. The settings screen shows when the file was last fetched and lists any entry it did not understand.
+`orientation` is `auto`, `landscape` or `portrait`. `screenOffFrom`, `screenOffUntil` and `reloadAt` are 24-hour times in quotes, or `""` for none. `exitCorner` is `top-left`, `top-right`, `bottom-left` or `bottom-right`. The settings screen shows when the file was last fetched and lists any entry it did not understand.
 
 - Whoever can change this file controls the tablets, and whoever can read it can read the PIN. Host it over `https` at an address you do not publish, or leave `pin` out and set it on each tablet.
 - This is also the way back in after a forgotten PIN: put a new `pin` in the file.
@@ -319,6 +341,7 @@ LWS Kiosk uses this only to open itself; it never draws over another app. Withou
 
 | Version | SHA-256 of `lws-kiosk.apk` |
 |---|---|
+| 1.6.0 | `fa825bee5f241af59ccc9f4dbe7c83e0d7aa8e65de53278638d34827be533805` |
 | 1.5.2 | `025df91f375ed8aae217b4887fece528215f796bbca8294685a5c94d176f276e` |
 | 1.5.1 | `39068f8c0a14b508935fcf3e10ca364cd17a32c6feda6c0d67bd812a0f9dd1b2` |
 | 1.5.0 | `b3a42ee84024cd2bd6a9fe8f1bbd32a3d062d0a364be0e5df7462ee05e295cc8` |
