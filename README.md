@@ -3,14 +3,15 @@
 LWS Kiosk turns an Android tablet or TV into a single-purpose kiosk for one web app (PWA). It shows the web app full screen, acts as the tablet's home screen, and keeps people from leaving it. The only way out is a hidden corner tap (on a TV, five presses of Back on the remote) followed by an admin PIN.
 
 - Android 7.0 or newer
-- One small APK with no third-party libraries, no account and no tracking
+- Prints the tickets of a web app made for it on a receipt printer: network, USB or Bluetooth
+- One small APK with no account and no tracking
 - Package name: `com.lexwebstudio.kiosk`
 
 ## Download
 
 **[Download LWS Kiosk (APK)](https://raw.githubusercontent.com/LWS-Root/lws-kiosk/main/download/lws-kiosk.apk)**
 
-Open that link in the tablet's browser. The current version is **1.3.0**; its checksum is under [Checking a download](#checking-a-download).
+Open that link in the tablet's browser. The current version is **1.4.0**; its checksum is under [Checking a download](#checking-a-download).
 
 ## How strong the lock is
 
@@ -125,16 +126,69 @@ The settings are grouped in boxes. Switches are for what is on or off, and take 
 | Minutes before the screen goes dark | Blacks the screen out at the lowest brightness after that long without a touch or key press. The next touch or key press wakes it and is not passed to the page. |
 | Camera and microphone, Location | Off by default. When on, only allowed sites can use them. |
 | File and photo uploads | Off by default. Lets a page's file field open the tablet's file picker, or its camera for a photo. On a fully locked tablet these two apps are added to the lock so Android will show them. |
+| Receipt printer | The printer that a web app made for LWS Kiosk prints its tickets on (see [Receipt printer](#receipt-printer)). Off by default. |
 | Remote settings | The address of a settings file (see below). |
 | Updates | The address of the update file, filled in with the official one (see below), and whether to install without asking. |
 
 Links that would open another app (`tel:`, `mailto:`, `intent:`, app store links), downloads and the long-press text menu are always blocked.
 
-**Erase set-up and start again**, in the red box at the end of the settings, puts the kiosk back to how it was before set-up: the address, the PIN and every setting are removed and the web app is signed out, and set-up opens again. It keeps the update address, so the kiosk goes on updating. A tablet that is the device owner stays the device owner; removing that is a separate button.
+**Erase set-up and start again**, in the red box at the end of the settings, puts the kiosk back to how it was before set-up: the address, the PIN and every setting, the printer included, are removed and the web app is signed out, and set-up opens again. It keeps the update address, so the kiosk goes on updating. A tablet that is the device owner stays the device owner; removing that is a separate button.
 
 A site that asks for a user name and password (HTTP basic sign-in) gets a prompt once; the answer is saved so the kiosk does not stop there after a restart. **Clear site data** forgets it.
 
 A local server with a certificate from your own certificate authority works once that authority's certificate is installed on the tablet (Android settings, Security, Install a certificate). Certificates Android does not trust are still refused.
+
+## Receipt printer
+
+A web app that is made for LWS Kiosk, such as the kitchen screen of an LWS Restaurant site, can print its tickets on a receipt printer connected to the tablet or TV. A web page cannot reach a printer by itself, so the kiosk does it: the page hands the finished ticket to the kiosk, and the kiosk sends it to the printer.
+
+Set the printer up in the settings, in the box **Receipt printer**:
+
+1. **Connection**: how the printer is connected (see the table).
+2. Choose the printer: type its network address or press **Find printers on this network**, or press **Choose the USB printer** or **Choose the Bluetooth printer**.
+3. **Printer language** and **Paper width** (80 mm or 58 mm).
+4. Press **Print a test ticket**. It prints with what is on the screen, so you can try a printer before you save. The last line of digits must end at the right edge of the paper.
+5. Save.
+
+| Connection | How | Good to know |
+|---|---|---|
+| Network (Ethernet or Wi-Fi) | The printer's address on the network, such as `192.168.1.50`. Port 9100 unless you add another (`192.168.1.50:9101`). | The printer and the kiosk must be on the same network. Give the printer a fixed address in the router, or the kiosk loses it when the address changes. Most printers print their address when you hold the feed button while switching them on. |
+| USB | Plug the printer in and choose it from the list. Android asks whether LWS Kiosk may use it. | Tick "always" if Android offers it, so the kiosk can print again after a restart without anyone answering. The tablet needs a USB port that takes devices (USB host, often with an OTG adapter). |
+| Bluetooth | Pair the printer in Android's Bluetooth settings first, then choose it from the list. | For printers with classic Bluetooth (serial port). Printers that only have Bluetooth Low Energy are not supported. |
+
+| Printer language | For |
+|---|---|
+| ESC/POS | Epson and most other receipt printers (Bixolon, Citizen, Xprinter, Munbyn, Rongta and similar). |
+| Star | Star printers that take text commands: TSP650II, TSP700II, mC-Print, mPOP, TSP100IV. |
+| Star graphic | Star TSP100, TSP100II and TSP100III, which print pictures only. |
+
+What the kiosk takes care of:
+
+- Only the kiosk's own site can print: the site of the web app's address, not a page on another site and not a frame inside a page.
+- Every ticket has a job number from the web app, and a job number is printed one time. If the web app asks again for a ticket that was already sent, nothing is printed twice. The last 300 job numbers are remembered, also across a restart.
+- If the connection stops in the middle of a ticket, the web app is told that the ticket possibly printed, and the kiosk does not send it again by itself.
+- With ESC/POS on a network printer, the kiosk asks the printer before each ticket and tells the web app when the paper is out or the cover is open. Other connections and languages only tell whether the printer can be reached.
+
+Printing is new in version 1.4.0. It was tested with simulated network printers; USB and Bluetooth have not been tested with real printers yet. Print a test ticket before you rely on it.
+
+### For web developers
+
+On pages of the kiosk's own site, the top frame has an object `window.LWSKioskPrinter` from the moment the page starts. (The user agent also contains `LWSKiosk/<version>`.) It takes requests with `postMessage(text)` and answers through its `message` event; both are JSON text, and an answer carries the `id` of its request.
+
+```js
+const printer = window.LWSKioskPrinter;
+printer.addEventListener("message", (event) => console.log(JSON.parse(event.data)));
+printer.postMessage(JSON.stringify({ v: 1, id: "1", type: "status" }));
+```
+
+| Request | Answer |
+|---|---|
+| `{ v: 1, id, type: "status" }` | `{ v: 1, id, type: "status", configured, ready, name, language, paperWidth, error }`. `language` is `escpos`, `star` or `star-graphic`; `paperWidth` is 80 or 58 (48 or 32 letters in a line). `error`, when not ready: `not_configured`, `offline`, `permission`, `paper`, `cover`. |
+| `{ v: 1, id, type: "print", jobId, language, data }` | `{ v: 1, id, type: "print", result, error }`. `data` is the ticket's bytes in the printer's language, as base64. `language` must be the one from the status. |
+
+`result` is `sent` (the whole ticket went to the printer), `failed` (nothing was printed: safe to try again with the same `jobId`) or `unknown` (the ticket possibly printed: let a person decide). `error` adds the reason: the words above, or `language_mismatch`, `bad_request`. The kiosk answers a print request within about 20 seconds. Use one `jobId` for one ticket, and a new one when a person asks for another copy.
+
+The kiosk sends the bytes as they are. The web app makes the ticket: the text, its layout and the commands of the printer language.
 
 ## Remote settings
 
@@ -227,7 +281,8 @@ LWS Kiosk uses this only to open itself; it never draws over another app. Withou
 - On a TV the web app is operated with the remote's arrow keys. There is no pointer.
 - Holding the power button for about ten seconds still forces the tablet off. No app can prevent that.
 - The web app runs in Android System WebView, not Chrome. Service workers and offline caching work; web push notifications and Google sign-in inside the page do not.
-- Downloads, PDF viewing and printing from the page are not supported.
+- Downloads and PDF viewing are not supported. A page's own print command (`window.print()`) does nothing; receipt printers work through the kiosk (see [Receipt printer](#receipt-printer)).
+- A remote settings file cannot set the printer; it is set on the device.
 - Uploads take files and photos; recording video for upload is not supported.
 - With uploads on, the person at the kiosk can browse the files stored on the tablet in the file picker, and photos they take stay in the app's private storage for up to a day. Keep nothing private on a kiosk tablet.
 - "Stay on this site" covers pages and links. It does not filter the images, scripts or embedded frames a page loads.
@@ -236,6 +291,7 @@ LWS Kiosk uses this only to open itself; it never draws over another app. Withou
 
 | Version | SHA-256 of `lws-kiosk.apk` |
 |---|---|
+| 1.4.0 | `3d0aceddff94ba1fa055d7c76df8ba6d58d31107bac69786c3ee3344a910c279` |
 | 1.3.0 | `70b1bbbdef7da7c5d1e2d9b5cb0d19e3fac90373e908541c67518ddc4a260688` |
 | 1.2.1 | `b6d67a62db8851734e8b6a84ebc24be8ca28de1b5cf520dfd8233edf7200b6b3` |
 | 1.2.0 | `12320ff88abcc705a01cdecffe6b2c29b0396ee9370a979b8d6f3f74979142d8` |
