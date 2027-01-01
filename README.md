@@ -153,6 +153,16 @@ The kiosk uses the connections of the tablet or TV; it has no network settings o
 
 These screens are behind the admin PIN on purpose: from Android's settings a person can change the network and leave the kiosk.
 
+### Closed hours and the daily reload
+
+Both are set with 24-hour times such as `22:30` and `07:00`, and both are off until you enter a time. The settings show what the tablet's clock says: the times follow that clock.
+
+**Closed hours** are in the **Screen** section. From the first time to the second, the screen is dark at its lowest brightness; the hours may run past midnight. A touch or key press wakes the screen for a minute. At the second time the screen comes back by itself.
+
+On a fully locked tablet (device owner, Android 9 or newer) you can also choose **Switch the screen off in these hours**. The screen then sleeps as if the power button was pressed, and an alarm wakes it at the second time. If someone wakes it in between, the app shows for about a minute and the screen sleeps again. Try it once before you rely on it: this has only been tested on an emulator, and some devices may not wake by themselves. While the hours last, the kiosk shortens Android's screen timeout and pauses "stay awake while charging", and puts both back afterwards.
+
+**The daily reload** is in the **Web app** section, under "When nobody is using it". At that time the kiosk loads its start page again, which keeps a web app that runs for weeks from slowing down. It waits until nobody has touched the screen for a minute, and nobody is signed out. If the screen was switched off at that time, the reload happens when it comes back.
+
 ## Receipt printer
 
 A web app that is made for LWS Kiosk, such as the kitchen screen of an LWS Restaurant site, can print its tickets on a receipt printer connected to the tablet or TV. A web page cannot reach a printer by itself, so the kiosk does it: the page hands the finished ticket to the kiosk, and the kiosk sends it to the printer.
@@ -225,16 +235,6 @@ window.addEventListener("message", (event) => {
 ```
 
 A web view gets the object or the port, never both.
-
-### Closed hours and the daily reload
-
-Both are set with 24-hour times such as `22:30` and `07:00`, and both are off until you enter a time. The settings show what the tablet's clock says: the times follow that clock.
-
-**Closed hours** are in the **Screen** section. From the first time to the second, the screen is dark at its lowest brightness; the hours may run past midnight. A touch or key press wakes the screen for a minute. At the second time the screen comes back by itself.
-
-On a fully locked tablet (device owner, Android 9 or newer) you can also choose **Switch the screen off in these hours**. The screen then sleeps as if the power button was pressed, and an alarm wakes it at the second time. If someone wakes it in between, the app shows for about a minute and the screen sleeps again. Try it once before you rely on it: this has only been tested on an emulator, and some devices may not wake by themselves. While the hours last, the kiosk shortens Android's screen timeout and pauses "stay awake while charging", and puts both back afterwards.
-
-**The daily reload** is in the **Web app** section, under "When nobody is using it". At that time the kiosk loads its start page again, which keeps a web app that runs for weeks from slowing down. It waits until nobody has touched the screen for a minute, and nobody is signed out. If the screen was switched off at that time, the reload happens when it comes back.
 
 ## Remote settings
 
